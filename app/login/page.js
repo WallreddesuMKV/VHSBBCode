@@ -15,7 +15,9 @@ import { useLang } from '../utils/useLang';
 
 function getAvailableThemes(date = new Date()) {
   const m = date.getMonth();
-  return (m === 10 || m === 11 || m === 0) ? ['christmas', 'dark', 'light'] : ['dark', 'light'];
+  return (m === 10 || m === 11 || m === 0)
+    ? ['christmas', 'winter', 'dark', 'light']
+    : ['dark', 'light', 'winter'];
 }
 
 export default function LoginPage() {
@@ -134,6 +136,7 @@ export default function LoginPage() {
   const themeOptions = [
     { id: 'dark', label: nav.theme_dark, icon: IconMoon },
     { id: 'light', label: nav.theme_light, icon: IconSun },
+    { id: 'winter', label: nav.theme_winter, icon: IconSnowflake },
     { id: 'christmas', label: nav.theme_christmas, icon: IconSnowflake },
   ];
   const currentThemeOpt = themeOptions.find(o => o.id === theme) || themeOptions[0];
@@ -242,143 +245,64 @@ export default function LoginPage() {
 
             <div className="vhs-stage" aria-hidden="true">
               <div className="vhs-floater">
-                <svg className="vhs-tape-svg" viewBox="0 0 360 218" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="vhsShellGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--surface-2)" />
-                      <stop offset="100%" stopColor="var(--surface)" />
-                    </linearGradient>
-                    <linearGradient id="vhsFlapGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--surface-3)" />
-                      <stop offset="100%" stopColor="var(--surface-2)" />
-                    </linearGradient>
-                    <linearGradient id="vhsGlassSheen" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.14" />
-                      <stop offset="45%" stopColor="#ffffff" stopOpacity="0.02" />
-                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                    </linearGradient>
-                    <clipPath id="vhsLeftWinClip">
-                      <rect x="34" y="46" width="106" height="76" rx="10" />
-                    </clipPath>
-                    <clipPath id="vhsRightWinClip">
-                      <rect x="220" y="46" width="106" height="76" rx="10" />
-                    </clipPath>
-                  </defs>
+                <svg className="vhs-tape-svg" viewBox="0 0 340 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  {/* Main flat VHS shell */}
+                  <rect x="6" y="6" width="328" height="184" rx="10" fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="1.5" />
 
-                  {/* 3D bottom lip extrusion */}
-                  <rect x="10" y="16" width="340" height="196" rx="13" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
-
-                  {/* Main molded VHS shell */}
-                  <rect x="8" y="8" width="344" height="196" rx="12" fill="url(#vhsShellGrad)" stroke="var(--border-strong)" strokeWidth="1.75" />
-
-                  {/* Top hinged dust-cover flap */}
+                  {/* Top dust-guard flap */}
                   <path
-                    d="M20 8 H340 A12 12 0 0 1 352 20 V30 H8 V20 A12 12 0 0 1 20 8 Z"
-                    fill="url(#vhsFlapGrad)"
+                    d="M16 6 H324 A10 10 0 0 1 334 16 V26 H6 V16 A10 10 0 0 1 16 6 Z"
+                    fill="var(--surface-2)"
                     stroke="var(--border-strong)"
                     strokeWidth="1.5"
                   />
-                  {/* Flap highlight & release seam */}
-                  <line x1="22" y1="14" x2="338" y2="14" stroke="var(--text-white)" strokeOpacity="0.1" strokeWidth="1" />
-                  <line x1="10" y1="30" x2="350" y2="30" stroke="var(--input-bg)" strokeWidth="2" />
-                  <rect x="44" y="18" width="24" height="5" rx="2" fill="var(--input-bg)" opacity="0.65" />
-                  <rect x="292" y="18" width="24" height="5" rx="2" fill="var(--input-bg)" opacity="0.65" />
+                  <line x1="6" y1="26" x2="334" y2="26" stroke="var(--border)" strokeWidth="1.5" />
 
-                  {/* Molded side grip ribs */}
-                  <g stroke="var(--border-strong)" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round">
-                    <line x1="15" y1="54" x2="15" y2="118" />
-                    <line x1="19" y1="62" x2="19" y2="110" />
-                    <line x1="345" y1="54" x2="345" y2="118" />
-                    <line x1="341" y1="62" x2="341" y2="110" />
-                  </g>
-
-                  {/* Upper recessed cassette bay */}
-                  <rect x="26" y="40" width="308" height="88" rx="12" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
-
-                  {/* Left Acrylic Window & Tape Spool */}
-                  <g clipPath="url(#vhsLeftWinClip)">
-                    <rect x="34" y="46" width="106" height="76" rx="10" fill="var(--bg)" />
-                    {/* Magnetic tape pack with concentric wrap grooves */}
-                    <circle cx="96" cy="84" r="35" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.5" />
-                    <circle cx="96" cy="84" r="30" stroke="var(--border)" strokeWidth="1" strokeOpacity="0.8" />
-                    <circle cx="96" cy="84" r="25" stroke="var(--border)" strokeWidth="1" strokeOpacity="0.6" />
-                    <circle cx="96" cy="84" r="20" stroke="var(--border)" strokeWidth="1" strokeOpacity="0.5" />
-                    {/* Spinning 6-tooth VHS hub */}
-                    <g className="vhs-reel vhs-reel-left">
-                      <circle cx="96" cy="84" r="16.5" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                      <circle cx="96" cy="84" r="11.5" stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="3 3" />
-                      <circle cx="96" cy="84" r="6" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                      <g stroke="var(--text-white)" strokeOpacity="0.85" strokeWidth="2" strokeLinecap="round">
-                        <line x1="96" y1="70" x2="96" y2="75" />
-                        <line x1="96" y1="93" x2="96" y2="98" />
-                        <line x1="83.9" y1="77" x2="88.2" y2="79.5" />
-                        <line x1="103.8" y1="88.5" x2="108.1" y2="91" />
-                        <line x1="108.1" y1="77" x2="103.8" y2="79.5" />
-                        <line x1="88.2" y1="88.5" x2="83.9" y2="91" />
-                      </g>
+                  {/* Left reel window (classic VHS D-shape) */}
+                  <rect x="24" y="46" width="68" height="114" rx="34" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
+                  <circle cx="58" cy="103" r="24" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.25" />
+                  <g className="vhs-reel vhs-reel-left">
+                    <circle cx="58" cy="103" r="13" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
+                    <circle cx="58" cy="103" r="4.5" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.25" />
+                    <g stroke="var(--text-dim)" strokeWidth="1.75" strokeLinecap="round">
+                      <line x1="58" y1="92.5" x2="58" y2="96" />
+                      <line x1="48.9" y1="108.2" x2="52" y2="106.5" />
+                      <line x1="67.1" y1="108.2" x2="64" y2="106.5" />
                     </g>
-                    {/* Subtle diagonal glass sheen */}
-                    <polygon points="34,46 108,46 66,122 34,122" fill="url(#vhsGlassSheen)" />
                   </g>
-                  <rect x="34" y="46" width="106" height="76" rx="10" stroke="var(--border-strong)" strokeWidth="1.25" />
 
-                  {/* Right Acrylic Window & Tape Spool */}
-                  <g clipPath="url(#vhsRightWinClip)">
-                    <rect x="220" y="46" width="106" height="76" rx="10" fill="var(--bg)" />
-                    {/* Smaller wound tape pack */}
-                    <circle cx="264" cy="84" r="26" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.5" />
-                    <circle cx="264" cy="84" r="21.5" stroke="var(--border)" strokeWidth="1" strokeOpacity="0.7" />
-                    {/* Spinning 6-tooth VHS hub */}
-                    <g className="vhs-reel vhs-reel-right">
-                      <circle cx="264" cy="84" r="16.5" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                      <circle cx="264" cy="84" r="11.5" stroke="var(--border-strong)" strokeWidth="1" strokeDasharray="3 3" />
-                      <circle cx="264" cy="84" r="6" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                      <g stroke="var(--text-white)" strokeOpacity="0.85" strokeWidth="2" strokeLinecap="round">
-                        <line x1="264" y1="70" x2="264" y2="75" />
-                        <line x1="264" y1="93" x2="264" y2="98" />
-                        <line x1="251.9" y1="77" x2="256.2" y2="79.5" />
-                        <line x1="271.8" y1="88.5" x2="276.1" y2="91" />
-                        <line x1="276.1" y1="77" x2="271.8" y2="79.5" />
-                        <line x1="256.2" y1="88.5" x2="251.9" y2="91" />
-                      </g>
+                  {/* Right reel window */}
+                  <rect x="248" y="46" width="68" height="114" rx="34" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
+                  <circle cx="282" cy="103" r="19" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.25" />
+                  <g className="vhs-reel vhs-reel-right">
+                    <circle cx="282" cy="103" r="13" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
+                    <circle cx="282" cy="103" r="4.5" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.25" />
+                    <g stroke="var(--text-dim)" strokeWidth="1.75" strokeLinecap="round">
+                      <line x1="282" y1="92.5" x2="282" y2="96" />
+                      <line x1="272.9" y1="108.2" x2="276" y2="106.5" />
+                      <line x1="291.1" y1="108.2" x2="288" y2="106.5" />
                     </g>
-                    <polygon points="220,46 294,46 252,122 220,122" fill="url(#vhsGlassSheen)" />
                   </g>
-                  <rect x="220" y="46" width="106" height="76" rx="10" stroke="var(--border-strong)" strokeWidth="1.25" />
 
-                  {/* Center Sculpted Bridge */}
-                  <rect x="148" y="46" width="64" height="76" rx="7" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.25" />
-                  <rect x="158" y="55" width="44" height="16" rx="3" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1" />
-                  <text x="180" y="66.5" textAnchor="middle" fill="var(--text-white)" fontFamily="var(--font-mono)" fontSize="9.5" fontWeight="700" letterSpacing="1.8">VHS</text>
+                  {/* Center VHS face label (authentic cassette position) */}
+                  <rect x="106" y="46" width="128" height="114" rx="6" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
+                  {/* Signature VHSTaPE accent spine stripe */}
+                  <rect x="106" y="46" width="128" height="7" rx="3" fill="var(--accent)" />
+                  <text
+                    x="170"
+                    y="110"
+                    textAnchor="middle"
+                    fill="var(--text-white)"
+                    fontFamily="var(--font-mono)"
+                    fontSize="17"
+                    fontWeight="700"
+                    letterSpacing="1.6"
+                  >
+                    VHSTaPE
+                  </text>
 
-                  {/* REC status LED */}
-                  <circle cx="166" cy="85" r="2.8" fill="var(--accent)" className="vhs-rec-dot" />
-                  <text x="174" y="88" fill="var(--text-muted)" fontFamily="var(--font-mono)" fontSize="8" fontWeight="600" letterSpacing="0.8">PLAY</text>
-
-                  {/* Molded grip bars */}
-                  <line x1="158" y1="100" x2="202" y2="100" stroke="var(--border-strong)" strokeWidth="1.5" strokeLinecap="round" />
-                  <line x1="158" y1="106" x2="202" y2="106" stroke="var(--border)" strokeWidth="1.5" strokeLinecap="round" />
-                  <line x1="158" y1="112" x2="202" y2="112" stroke="var(--border)" strokeWidth="1.5" strokeLinecap="round" />
-
-                  {/* Lower Face Label Sticker */}
-                  <rect x="26" y="138" width="308" height="52" rx="6" fill="var(--surface-2)" stroke="var(--border-strong)" strokeWidth="1.25" />
-                  {/* Classic retro tri-stripe branding */}
-                  <path d="M32 138 H39 V190 H32 A6 6 0 0 1 26 184 V144 A6 6 0 0 1 32 138 Z" fill="var(--accent)" />
-                  <rect x="42" y="138" width="4" height="52" fill="var(--accent-text)" opacity="0.65" />
-                  <rect x="49" y="138" width="1.5" height="52" fill="var(--border-strong)" opacity="0.7" />
-
-                  {/* Brand Typography */}
-                  <text x="62" y="170" fill="var(--text-white)" fontFamily="var(--font-mono)" fontSize="17" fontWeight="800" letterSpacing="2">VHSTaPE</text>
-
-                  {/* Corner recessed Phillips screws */}
-                  <g stroke="var(--input-bg)" strokeWidth="1">
-                    <circle cx="17" cy="193" r="3" fill="var(--border-strong)" />
-                    <line x1="15.5" y1="193" x2="18.5" y2="193" />
-                    <line x1="17" y1="191.5" x2="17" y2="194.5" />
-                    <circle cx="343" cy="193" r="3" fill="var(--border-strong)" />
-                    <line x1="341.5" y1="193" x2="344.5" y2="193" />
-                    <line x1="343" y1="191.5" x2="343" y2="194.5" />
-                  </g>
+                  {/* Subtle bottom cassette alignment notch */}
+                  <rect x="148" y="176" width="44" height="5" rx="2.5" fill="var(--border)" />
                 </svg>
               </div>
               <div className="vhs-shadow" />

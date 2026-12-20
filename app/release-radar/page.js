@@ -165,7 +165,7 @@ export default function ReleaseRadarPage() {
               className="source-switch"
               role="tablist"
               aria-label={t.title}
-              style={{ margin: 0, width: 'min(440px, 100%)', gridTemplateColumns: '1fr 1fr' }}
+              style={{ margin: 0, width: 'min(520px, 100%)', gridTemplateColumns: '1fr 1fr' }}
             >
               <button
                 type="button"

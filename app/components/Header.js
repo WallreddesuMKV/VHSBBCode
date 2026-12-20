@@ -24,7 +24,9 @@ import { i18n } from '../utils/i18n';
 
 function getAvailableThemes(date = new Date()) {
   const m = date.getMonth();
-  return (m === 10 || m === 11 || m === 0) ? ['christmas', 'dark', 'light'] : ['dark', 'light'];
+  return (m === 10 || m === 11 || m === 0)
+    ? ['christmas', 'winter', 'dark', 'light']
+    : ['dark', 'light', 'winter'];
 }
 
 export default function Header({ currentLang = 'en', onLangChange = null }) {
@@ -135,6 +137,7 @@ export default function Header({ currentLang = 'en', onLangChange = null }) {
   const themeOptions = [
     { id: 'dark', label: nav.theme_dark, icon: IconMoon },
     { id: 'light', label: nav.theme_light, icon: IconSun },
+    { id: 'winter', label: nav.theme_winter, icon: IconSnowflake },
     { id: 'christmas', label: nav.theme_christmas, icon: IconSnowflake },
   ];
   const currentThemeOpt = themeOptions.find(o => o.id === theme) || themeOptions[0];
