@@ -18,18 +18,42 @@ export function decodeHtmlEntities(str) {
 
 export function parseForumTopics(html) {
   if (!html) return [];
-  const regex = /<a\s+href="(?:\.\/)?viewtopic\.php\?t=(\d+)[^"]*"\s+class="topictitle">([^<]+)<\/a>/g;
-  let m;
   const topics = [];
-  while ((m = regex.exec(html)) !== null) {
-    const id = m[1];
-    const rawTitle = decodeHtmlEntities(m[2]).trim();
-    // Exclude the Releases Index announcement topic itself (id 435 or matching name)
+  const rowRegex = /<li\b[^>]*>[\s\S]*?<\/li>/g;
+  const titleRegex = /<a\s+href="(?:\.\/)?viewtopic\.php\?t=(\d+)[^"]*"\s+class="topictitle">([^<]+)<\/a>/;
+  const posterRegex = /<div[^>]*class="[^"]*topic-poster[^"]*"[^>]*>[\s\S]*?<(?:a|span)[^>]*class="[^"]*username[^"]*"[^>]*>([^<]+)<\/(?:a|span)>/;
+
+  let rowMatch;
+  let foundRows = false;
+  while ((rowMatch = rowRegex.exec(html)) !== null) {
+    const block = rowMatch[0];
+    const tm = titleRegex.exec(block);
+    if (!tm) continue;
+    foundRows = true;
+    const id = tm[1];
+    const rawTitle = decodeHtmlEntities(tm[2]).trim();
     if (id === '435' || /releases\s+index/i.test(rawTitle)) {
       continue;
     }
-    topics.push({ id, title: rawTitle });
+    const pm = posterRegex.exec(block);
+    const author = pm ? decodeHtmlEntities(pm[1]).trim() : '';
+    topics.push({ id, title: rawTitle, author });
   }
+
+  // Fallback for raw anchor HTML snippets without <li> wrappers
+  if (!foundRows) {
+    const globalTitleRegex = /<a\s+href="(?:\.\/)?viewtopic\.php\?t=(\d+)[^"]*"\s+class="topictitle">([^<]+)<\/a>/g;
+    let m;
+    while ((m = globalTitleRegex.exec(html)) !== null) {
+      const id = m[1];
+      const rawTitle = decodeHtmlEntities(m[2]).trim();
+      if (id === '435' || /releases\s+index/i.test(rawTitle)) {
+        continue;
+      }
+      topics.push({ id, title: rawTitle, author: '' });
+    }
+  }
+
   return topics;
 }
 
@@ -126,7 +150,11 @@ export async function fetchForumIndex({
   const safeStart = Math.max(1, parseInt(startPage, 10) || 1);
   const safeMax = maxPages ? Math.max(1, Math.min(100, parseInt(maxPages, 10) || 1)) : null;
   const baseUrl = `https://vhstaperepacks.com/viewforum.php?f=${f}&sk=s&sd=a`;
-  const headers = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' };
+  const headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+  };
 
   const p1Res = await fetch(baseUrl, { headers });
   if (!p1Res.ok) {
