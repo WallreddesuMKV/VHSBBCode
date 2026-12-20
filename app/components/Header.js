@@ -18,6 +18,7 @@ import {
   IconMoon,
   IconSnowflake,
   IconIndex,
+  IconRadar,
 } from './Icons';
 import { i18n } from '../utils/i18n';
 
@@ -150,6 +151,7 @@ export default function Header({ currentLang = 'en', onLangChange = null }) {
     {
       label: nav.group_tools,
       items: [
+        { href: '/release-radar', label: nav.release_radar, icon: IconRadar },
         { href: '/pearcrypt', label: nav.pearcrypt, icon: IconLock },
         { href: '/releases-index', label: nav.releases_index, icon: IconIndex },
         { href: '/preview', label: nav.preview, icon: IconPreview },
@@ -159,7 +161,6 @@ export default function Header({ currentLang = 'en', onLangChange = null }) {
       label: nav.group_workspace,
       items: [
         { href: '/help', label: nav.help, icon: IconHelp },
-        { href: '/account', label: user ? user.username : nav.account, icon: IconAccount },
       ],
     },
   ];
@@ -193,6 +194,31 @@ export default function Header({ currentLang = 'en', onLangChange = null }) {
           </div>
         ))}
       </nav>
+
+      <div className="sidebar-profile-wrap">
+        <Link
+          href="/account"
+          className={`sidebar-profile ${pathname === '/account' ? 'active' : ''}`}
+          aria-current={pathname === '/account' ? 'page' : undefined}
+          aria-label={collapsed && !isDrawer ? (user ? user.username : nav.account) : undefined}
+          title={collapsed && !isDrawer ? (user ? user.username : nav.account) : undefined}
+          onClick={() => isDrawer && setMobileOpen(false)}
+        >
+          {user?.avatar ? (
+            <img src={user.avatar} alt="" className="sidebar-avatar" />
+          ) : (
+            <span className="sidebar-avatar-fallback" aria-hidden="true">
+              <IconAccount size={14} />
+            </span>
+          )}
+          {(!collapsed || isDrawer) && (
+            <span className="sidebar-profile-meta">
+              <span className="sidebar-profile-name">{user ? user.username : nav.account}</span>
+              {user && <span className="sidebar-profile-sub">{nav.account}</span>}
+            </span>
+          )}
+        </Link>
+      </div>
 
       <div className="sidebar-footer">
         {(!collapsed || isDrawer) && (

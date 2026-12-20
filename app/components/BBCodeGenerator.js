@@ -148,6 +148,12 @@ export default function BBCodeGenerator({ mode = 'game' }) {
           setTimeout(() => setSaveStatus(''), 3000);
         }
       } catch (e) { }
+    } else if (!isMovie && typeof window !== 'undefined') {
+      const urlAppId = new URLSearchParams(window.location.search).get('appid');
+      if (urlAppId && /^\d+$/.test(urlAppId.trim())) {
+        setSource('steam');
+        setForm(prev => ({ ...blankForm, appid: urlAppId.trim() }));
+      }
     }
 
     // Load API keys for current session
