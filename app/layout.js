@@ -10,7 +10,7 @@ export const viewport = {
   initialScale: 1,
 };
 
-const themeInitScript = `(function(){try{var m=new Date().getMonth();var w=m===10||m===11||m===0;var t=localStorage.getItem('bbcode_theme');var ok=t==='light'||t==='dark'||(w&&t==='christmas');document.documentElement.setAttribute('data-theme',ok?t:(w?'christmas':'dark'));var s=localStorage.getItem('bbcode_sidebar');if(s==='collapsed'){document.documentElement.setAttribute('data-sidebar','collapsed');}}catch(e){}})();`;
+const themeInitScript = `(function(){try{var m=new Date().getMonth();var w=m===10||m===11||m===0;var t=localStorage.getItem('bbcode_theme');var ok=t==='light'||t==='dark'||t==='winter'||(w&&t==='christmas');document.documentElement.setAttribute('data-theme',ok?t:(w?'christmas':'dark'));var s=localStorage.getItem('bbcode_sidebar');if(s==='collapsed'){document.documentElement.setAttribute('data-sidebar','collapsed');}}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (

@@ -112,6 +112,50 @@
   --shadow-overlay: 0 18px 44px rgba(15, 20, 30, 0.16);
 }
 
+/* Light Winter Theme - crisp glacial palette, WCAG AA verified */
+[data-theme="winter"] {
+  --bg: #f1f6fb;
+  --surface: #ffffff;
+  --surface-2: #e7f0f8;
+  --surface-3: #dbe7f3;
+
+  --border: #cbd9e8;
+  --border-strong: #738da8;
+  --border-hover: #4e6b8a;
+
+  --input-bg: #f8fbfe;
+  --input-border: #738da8;
+  --input-focus: #ffffff;
+
+  --accent: #1d6fb8;
+  --accent-text: #155a96;
+  --accent-hover: #155a96;
+  --accent-active: #104878;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f2fc;
+  --accent-soft-text: #124c80;
+  --accent-border: #8ebce3;
+
+  --text: #122030;
+  --text-white: #0a1522;
+  --text-dim: #40556b;
+  --text-muted: #556c85;
+
+  --steam: #146391;
+  --gog: #6d28d9;
+  --epic: #1d4ed8;
+  --itch: #be123c;
+
+  --success: #0d6644;
+  --success-soft: #eafaf3;
+  --success-border: #86d3b3;
+  --error: #b91c1c;
+  --error-soft: #fef2f2;
+  --error-border: #f5a9a9;
+
+  --shadow-overlay: 0 18px 44px rgba(15, 35, 58, 0.14);
+}
+
 /* Winter / Christmas Theme (manual toggle) - WCAG AA verified */
 [data-theme="christmas"] {
   --bg: #0b1411;
@@ -263,6 +307,21 @@ body::after {
   opacity: 1;
   will-change: transform;
   animation: winter-snow-drift 15s linear infinite;
+}
+
+/* Light Winter Theme: single sparse, gentle icy snowfall layer (lightweight) */
+[data-theme="winter"] body::before {
+  opacity: 1;
+  will-change: transform;
+  background-image:
+    radial-gradient(2px 2px at 42px 58px, rgba(105, 160, 214, 0.44) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 164px 128px, rgba(125, 178, 228, 0.36) 50%, transparent 100%),
+    radial-gradient(2px 2px at 286px 76px, rgba(105, 160, 214, 0.38) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 96px 248px, rgba(125, 178, 228, 0.34) 50%, transparent 100%),
+    radial-gradient(2px 2px at 228px 304px, rgba(105, 160, 214, 0.4) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 362px 212px, rgba(125, 178, 228, 0.32) 50%, transparent 100%);
+  background-size: 420px 340px;
+  animation: winter-snow-fall 14s linear infinite;
 }
 
 [data-sidebar="collapsed"] {
@@ -1992,7 +2051,7 @@ textarea {
 }
 
 .vhs-floater {
-  width: min(352px, 100%);
+  width: min(332px, 100%);
   animation: vhs-tape-float 4.6s ease-in-out infinite;
   will-change: transform;
 }
@@ -2002,7 +2061,6 @@ textarea {
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
 }
 
 .vhs-reel {
@@ -2010,16 +2068,12 @@ textarea {
 }
 
 .vhs-reel-left {
-  transform-origin: 96px 84px;
+  transform-origin: 58px 103px;
 }
 
 .vhs-reel-right {
-  transform-origin: 264px 84px;
+  transform-origin: 282px 103px;
   animation-duration: 2.5s;
-}
-
-.vhs-rec-dot {
-  animation: vhs-rec-pulse 2.2s ease-in-out infinite;
 }
 
 .vhs-shadow {
@@ -2031,7 +2085,8 @@ textarea {
   animation: vhs-shadow-pulse 4.6s ease-in-out infinite;
 }
 
-[data-theme="light"] .vhs-shadow {
+[data-theme="light"] .vhs-shadow,
+[data-theme="winter"] .vhs-shadow {
   background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, transparent 72%);
 }
 

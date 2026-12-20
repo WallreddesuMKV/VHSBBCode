@@ -275,16 +275,22 @@ export async function fetchSteamNewReleases({
   const allowedSorts = new Set(['Released_DESC', 'Relevance_DESC', 'Reviews_DESC']);
   const safeSort = allowedSorts.has(sort) ? sort : 'Released_DESC';
 
+  const cleanQuery = String(query || '').trim();
   const params = new URLSearchParams({
-    query: String(query || '').trim(),
     start: String(start),
     count: String(safeCount),
-    sort_by: safeSort,
     category1: '998', // Games only
     infinite: '1',
     cc: 'us',
     l: 'english',
   });
+
+  if (cleanQuery) {
+    params.set('term', cleanQuery);
+  }
+  if (safeSort !== 'Relevance_DESC') {
+    params.set('sort_by', safeSort);
+  }
 
   const cleanTags = (Array.isArray(tags) ? tags : String(tags || '').split(','))
     .map(t => String(t).trim())
