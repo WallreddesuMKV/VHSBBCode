@@ -37,7 +37,8 @@ export default function ReleaseRadarPage() {
   const [sort, setSort] = useState('Released_DESC');
   const [searchInput, setSearchInput] = useState('');
   const [activeQuery, setActiveQuery] = useState('');
-  const [forumFilter, setForumFilter] = useState('all'); // 'all' | 'missing' | 'exists'
+  const [forumFilter, setForumFilter] = useState('all'); // 'all' | 'missing' | 'outdated' | 'exists'
+  const [sizeFilter, setSizeFilter] = useState('all'); // 'all' | 'lt1' | '1to5' | '5to20' | 'gt20'
   const [page, setPage] = useState(1);
 
   const [loading, setLoading] = useState(false);
@@ -94,6 +95,7 @@ export default function ReleaseRadarPage() {
     setTab(nextTab);
     setPage(1);
     setForumFilter('all');
+    setSizeFilter('all');
   }
 
   function handleToggleTag(tagId) {
@@ -117,9 +119,19 @@ export default function ReleaseRadarPage() {
 
   const allItems = data?.items || [];
   const filteredItems = allItems.filter(item => {
-    if (forumFilter === 'missing') return item.forumStatus === 'missing';
-    if (forumFilter === 'outdated') return item.forumStatus === 'exists' && item.versionStatus === 'newer';
-    if (forumFilter === 'exists') return item.forumStatus === 'exists';
+    if (forumFilter === 'missing' && item.forumStatus !== 'missing') return false;
+    if (forumFilter === 'outdated' && !(item.forumStatus === 'exists' && item.versionStatus === 'newer')) return false;
+    if (forumFilter === 'exists' && item.forumStatus !== 'exists') return false;
+
+    if (sizeFilter !== 'all') {
+      const mb = Number(item.sizeMb) || 0;
+      if (mb <= 0) return false;
+      if (sizeFilter === 'lt1' && mb >= 1024) return false;
+      if (sizeFilter === '1to5' && (mb < 1024 || mb >= 5 * 1024)) return false;
+      if (sizeFilter === '5to20' && (mb < 5 * 1024 || mb >= 20 * 1024)) return false;
+      if (sizeFilter === 'gt20' && mb < 20 * 1024) return false;
+    }
+
     return true;
   });
 
@@ -335,22 +347,36 @@ export default function ReleaseRadarPage() {
                   {t.filter_exists} ({forumStats?.matchedCount ?? 0})
                 </button>
               </div>
-              {tab === 'scene' && (
-                <a
-                  href={
-                    sceneSource === 'predb'
-                      ? 'https://predb.net/section/GAMES'
-                      : 'https://www.xrel.to/games-release-list.html'
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                  className="neo-btn neo-btn-subtle"
-                  style={{ padding: '4px 10px', fontSize: 12 }}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <select
+                  className="radar-size-select"
+                  value={sizeFilter}
+                  aria-label={t.size_filter_label}
+                  onChange={e => setSizeFilter(e.target.value)}
                 >
-                  <IconExternal size={12} />
-                  {sceneSource === 'predb' ? 'predb.net' : 'xrel.to'}
-                </a>
-              )}
+                  <option value="all">{t.size_all}</option>
+                  <option value="lt1">{t.size_lt1}</option>
+                  <option value="1to5">{t.size_1to5}</option>
+                  <option value="5to20">{t.size_5to20}</option>
+                  <option value="gt20">{t.size_gt20}</option>
+                </select>
+                {tab === 'scene' && (
+                  <a
+                    href={
+                      sceneSource === 'predb'
+                        ? 'https://predb.net/section/GAMES'
+                        : 'https://www.xrel.to/games-release-list.html'
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="neo-btn neo-btn-subtle"
+                    style={{ padding: '4px 10px', fontSize: 12 }}
+                  >
+                    <IconExternal size={12} />
+                    {sceneSource === 'predb' ? 'predb.net' : 'xrel.to'}
+                  </a>
+                )}
+              </div>
             </div>
 
             {error && <div className="status-banner show error">{error}</div>}
@@ -450,6 +476,7 @@ export default function ReleaseRadarPage() {
                     </div>
                     <div className="radar-item-meta">
                       <span className="mono">AppID {item.appid}</span>
+                      {item.size && <span className="radar-size-pill mono">{item.size}</span>}
                       {item.releaseDate && <span>• {item.releaseDate}</span>}
                       {item.price && <span>• {item.price}</span>}
                     </div>
@@ -542,7 +569,7 @@ export default function ReleaseRadarPage() {
                     </div>
                     <div className="radar-scene-release mono">{item.release}</div>
                     <div className="radar-item-meta">
-                      {item.size && <span>{item.size}</span>}
+                      {item.size && <span className="radar-size-pill mono">{item.size}</span>}
                       {item.timestamp && (
                         <span>
                           {item.size ? '• ' : ''}

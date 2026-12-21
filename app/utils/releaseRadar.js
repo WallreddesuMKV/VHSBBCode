@@ -117,15 +117,41 @@ export function compareVersionBuild(incoming, forum) {
   return 'unknown';
 }
 
-const STEAM_BUILD_TTL_MS = 30 * 60 * 1000;
-const steamBuildCache = new Map();
+const STEAM_INFO_TTL_MS = 30 * 60 * 1000;
+const steamInfoCache = new Map();
 
-export async function fetchSteamBuildId(appid) {
-  if (!appid || !/^\d+$/.test(String(appid))) return '';
+export function parseSteamDepotSizeMb(depots) {
+  if (!depots || typeof depots !== 'object') return 0;
+  let baseBytes = 0;
+  let allBytes = 0;
+
+  for (const [id, dep] of Object.entries(depots)) {
+    if (!/^\d+$/.test(id) || !dep || typeof dep !== 'object') continue;
+    const os = String(dep.config?.oslist || '').toLowerCase();
+    if (os && !os.includes('windows')) continue;
+
+    const rawBytes = Number(dep.manifests?.public?.size || dep.maxsize || 0);
+    if (!Number.isFinite(rawBytes) || rawBytes <= 0) continue;
+
+    allBytes += rawBytes;
+    if (!dep.dlcappid) {
+      baseBytes += rawBytes;
+    }
+  }
+
+  const chosenBytes = baseBytes > 0 ? baseBytes : allBytes;
+  if (chosenBytes <= 0) return 0;
+  return chosenBytes / (1024 * 1024);
+}
+
+export async function fetchSteamAppInfo(appid) {
+  if (!appid || !/^\d+$/.test(String(appid))) {
+    return { buildId: '', sizeMb: 0, size: '' };
+  }
   const key = String(appid);
-  const cached = steamBuildCache.get(key);
-  if (cached && Date.now() - cached.at < STEAM_BUILD_TTL_MS) {
-    return cached.buildId;
+  const cached = steamInfoCache.get(key);
+  if (cached && Date.now() - cached.at < STEAM_INFO_TTL_MS) {
+    return cached.data;
   }
 
   const controller = new AbortController();
@@ -135,12 +161,64 @@ export async function fetchSteamBuildId(appid) {
       headers: REQUEST_HEADERS,
       signal: controller.signal,
     });
-    if (!res.ok) return '';
+    if (!res.ok) return { buildId: '', sizeMb: 0, size: '' };
     const json = await res.json();
     const appData = json?.data?.[key] || (json?.data && Object.values(json.data)[0]);
     const bId = appData?.depots?.branches?.public?.buildid;
     const buildId = bId ? String(bId) : '';
-    steamBuildCache.set(key, { buildId, at: Date.now() });
+    const sizeMb = parseSteamDepotSizeMb(appData?.depots);
+    const data = {
+      buildId,
+      sizeMb: sizeMb > 0 ? Math.round(sizeMb) : 0,
+      size: formatSizeMb(sizeMb),
+    };
+    steamInfoCache.set(key, { data, at: Date.now() });
+    return data;
+  } catch {
+    return { buildId: '', sizeMb: 0, size: '' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchSteamBuildId(appid) {
+  const info = await fetchSteamAppInfo(appid);
+  return info.buildId;
+}
+
+const FORUM_TOPIC_TTL_MS = 30 * 60 * 1000;
+const forumTopicBuildCache = new Map();
+
+export function parseBuildIdFromPostHtml(html) {
+  if (!html) return '';
+  const idx = html.indexOf('<div class="content">');
+  const slice = idx >= 0 ? html.slice(idx, idx + 6500) : html.slice(0, 6500);
+  const plain = decodeHtmlEntities(slice.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  const basedOn = plain.match(/Based\s+On\s*:[^|\n]{0,160}?\bBuild\s*[:#]?\s*(\d{5,})\b/i);
+  if (basedOn) return basedOn[1];
+  const generic = plain.match(/\bBuild\s*[:#]?\s*(\d{5,})\b/i);
+  return generic ? generic[1] : '';
+}
+
+export async function fetchForumTopicBuildId(topicId) {
+  if (!topicId || !/^\d+$/.test(String(topicId))) return '';
+  const key = String(topicId);
+  const cached = forumTopicBuildCache.get(key);
+  if (cached && Date.now() - cached.at < FORUM_TOPIC_TTL_MS) {
+    return cached.buildId;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const res = await fetch(`https://vhstaperepacks.com/viewtopic.php?t=${key}`, {
+      headers: REQUEST_HEADERS,
+      signal: controller.signal,
+    });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const buildId = parseBuildIdFromPostHtml(html);
+    forumTopicBuildCache.set(key, { buildId, at: Date.now() });
     return buildId;
   } catch {
     return '';
@@ -353,13 +431,15 @@ export async function fetchSceneReleases({
         .replace(/-[A-Za-z0-9_]{2,16}$/, '')
         .replace(/[._]+/g, ' ')
         .trim();
+      const sizeMb = Number(row.size) > 0 ? Math.round(Number(row.size)) : 0;
       return {
         id: `predb-${row.id}`,
         release,
         title: cleanTitle,
         group: row.group || '',
         section: row.section || 'GAMES',
-        size: formatSizeMb(row.size),
+        size: formatSizeMb(sizeMb),
+        sizeMb,
         timestamp: row.pretime ? Number(row.pretime) * 1000 : null,
         sourceUrl: row.url ? `https://predb.net${row.url}` : 'https://predb.net/',
         source: 'predb',
@@ -397,12 +477,16 @@ export async function fetchSceneReleases({
       .replace(/-[A-Za-z0-9_]{2,16}$/, '')
       .replace(/[._]+/g, ' ')
       .trim();
-    const sizeText =
-      row.size && row.size.number
-        ? row.size.unit === 'MB'
-          ? formatSizeMb(row.size.number)
-          : `${row.size.number} ${row.size.unit || ''}`.trim()
-        : '';
+    let sizeMb = 0;
+    if (row.size && Number(row.size.number) > 0) {
+      const n = Number(row.size.number);
+      const unit = String(row.size.unit || 'MB').toUpperCase();
+      if (unit === 'GB') sizeMb = Math.round(n * 1024);
+      else if (unit === 'TB') sizeMb = Math.round(n * 1024 * 1024);
+      else if (unit === 'KB') sizeMb = Math.max(1, Math.round(n / 1024));
+      else sizeMb = Math.round(n);
+    }
+    const sizeText = sizeMb > 0 ? formatSizeMb(sizeMb) : '';
 
     return {
       id: `xrel-${row.id || release}`,
@@ -411,6 +495,7 @@ export async function fetchSceneReleases({
       group: row.group_name || '',
       section: 'GAMES',
       size: sizeText,
+      sizeMb,
       timestamp: row.time ? Number(row.time) * 1000 : null,
       sourceUrl: row.link_href || 'https://www.xrel.to/games-release-list.html',
       source: 'xrel',

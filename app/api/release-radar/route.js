@@ -7,8 +7,23 @@ import {
   findForumMatch,
   extractVersionBuild,
   compareVersionBuild,
-  fetchSteamBuildId,
+  fetchSteamAppInfo,
+  fetchForumTopicBuildId,
 } from '../../utils/releaseRadar';
+
+async function mapWithConcurrency(list, limit, fn) {
+  const results = new Array(list.length);
+  let idx = 0;
+  async function worker() {
+    while (idx < list.length) {
+      const cur = idx++;
+      results[cur] = await fn(list[cur], cur);
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, list.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
 
 export async function GET(request) {
   const { response: authError } = await requireVerifiedUser();
@@ -72,42 +87,63 @@ export async function GET(request) {
       return { ...item, forumStatus: 'missing', forumTopic: null, versionStatus: 'unknown' };
     });
 
-    // Second pass: compare incoming build/version vs forum build/version
-    const items = await Promise.all(
-      matchedItems.map(async item => {
-        if (tab === 'scene') {
-          const incomingVer = extractVersionBuild(item.release);
-          const versionStatus = item.forumTopic
-            ? compareVersionBuild(incomingVer, item.forumTopic)
-            : 'unknown';
-          if (versionStatus === 'newer') outdatedCount++;
-          return {
-            ...item,
-            incomingVersion: incomingVer.label || '',
-            versionStatus,
+    // Second pass: enrich with Steam game size/Build ID + forum topic body Build ID fallback
+    const items = await mapWithConcurrency(matchedItems, 8, async item => {
+      let forumTopic = item.forumTopic;
+
+      // If matched on forum but topic title had no Build ID, check the first post content
+      if (forumTopic && !forumTopic.build && forumTopic.id) {
+        const postBuild = await fetchForumTopicBuildId(forumTopic.id);
+        if (postBuild) {
+          const parts = [];
+          if (forumTopic.version) parts.push(`v${forumTopic.version}`);
+          parts.push(`Build ${postBuild}`);
+          forumTopic = {
+            ...forumTopic,
+            build: postBuild,
+            versionLabel: parts.join(' • '),
           };
         }
+      }
 
-        // Steam tab: fetch live Steam public Build ID only for games already on the forum
-        if (item.forumTopic && item.appid) {
-          const liveBuildId = await fetchSteamBuildId(item.appid);
-          const incomingVer = liveBuildId
-            ? { version: '', build: liveBuildId, label: `Build ${liveBuildId}` }
-            : { version: '', build: '', label: '' };
-          const versionStatus = liveBuildId
-            ? compareVersionBuild(incomingVer, item.forumTopic)
-            : 'unknown';
-          if (versionStatus === 'newer') outdatedCount++;
-          return {
-            ...item,
-            incomingVersion: incomingVer.label,
-            versionStatus,
-          };
-        }
+      if (tab === 'scene') {
+        const incomingVer = extractVersionBuild(item.release);
+        const versionStatus = forumTopic
+          ? compareVersionBuild(incomingVer, forumTopic)
+          : 'unknown';
+        if (versionStatus === 'newer') outdatedCount++;
+        return {
+          ...item,
+          forumTopic,
+          incomingVersion: incomingVer.label || '',
+          versionStatus,
+        };
+      }
 
-        return item;
-      })
-    );
+      // Steam tab: fetch depot size + live public Build ID via SteamCMD (cached 30m)
+      const steamInfo = item.appid
+        ? await fetchSteamAppInfo(item.appid)
+        : { buildId: '', sizeMb: 0, size: '' };
+
+      const incomingVer = steamInfo.buildId
+        ? { version: '', build: steamInfo.buildId, label: `Build ${steamInfo.buildId}` }
+        : { version: '', build: '', label: '' };
+
+      const versionStatus =
+        forumTopic && steamInfo.buildId
+          ? compareVersionBuild(incomingVer, forumTopic)
+          : 'unknown';
+      if (versionStatus === 'newer') outdatedCount++;
+
+      return {
+        ...item,
+        size: steamInfo.size,
+        sizeMb: steamInfo.sizeMb,
+        forumTopic,
+        incomingVersion: incomingVer.label,
+        versionStatus,
+      };
+    });
 
     return NextResponse.json({
       success: true,

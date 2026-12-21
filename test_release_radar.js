@@ -5,6 +5,8 @@ import {
   normalizeGameTitle,
   extractVersionBuild,
   compareVersionBuild,
+  parseSteamDepotSizeMb,
+  parseBuildIdFromPostHtml,
   buildForumLookup,
   findForumMatch,
   parseSteamSearchHtml,
@@ -93,5 +95,17 @@ assert.strictEqual(parsed[0].releaseDate, '19 Dec, 2026');
 assert.strictEqual(parsed[0].price, '$9.99');
 assert.strictEqual(parsed[0].steamDbUrl, 'https://steamdb.info/app/4201310/');
 console.log('✓ parseSteamSearchHtml passed');
+
+// 6. Steam depot size & forum post Build ID extraction
+const sampleDepots = {
+  '3500391': { manifests: { public: { size: String(5 * 1024 * 1024 * 1024) } } },
+  '3500392': { config: { oslist: 'macos' }, manifests: { public: { size: String(4 * 1024 * 1024 * 1024) } } },
+  '4059840': { dlcappid: '9999', manifests: { public: { size: String(2 * 1024 * 1024 * 1024) } } },
+};
+assert.strictEqual(Math.round(parseSteamDepotSizeMb(sampleDepots)), 5120);
+
+const samplePostHtml = '<div class="content"><div>Game Info</div><b>Based On:</b> A Dance of Fire and Ice (Build 21638462)</div>';
+assert.strictEqual(parseBuildIdFromPostHtml(samplePostHtml), '21638462');
+console.log('✓ parseSteamDepotSizeMb & parseBuildIdFromPostHtml passed');
 
 console.log('All Release Radar verification checks passed!');

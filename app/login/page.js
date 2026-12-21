@@ -245,64 +245,135 @@ export default function LoginPage() {
 
             <div className="vhs-stage" aria-hidden="true">
               <div className="vhs-floater">
-                <svg className="vhs-tape-svg" viewBox="0 0 340 196" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  {/* Main flat VHS shell */}
-                  <rect x="6" y="6" width="328" height="184" rx="10" fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="1.5" />
+                <svg className="vhs-tape-svg" viewBox="0 0 380 236" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <clipPath id="animeLeftWin">
+                      <rect x="44" y="66" width="84" height="106" rx="16" />
+                    </clipPath>
+                    <clipPath id="animeRightWin">
+                      <rect x="252" y="66" width="84" height="106" rx="16" />
+                    </clipPath>
+                    <clipPath id="animeLabelClip">
+                      <rect x="136" y="66" width="108" height="106" rx="8" />
+                    </clipPath>
+                  </defs>
 
-                  {/* Top dust-guard flap */}
+                  {/* Anime cel-shaded sparkles around the cassette */}
+                  <g className="vhs-sparkle vhs-sparkle-1">
+                    <path d="M352 24 L355 34 L365 37 L355 40 L352 50 L349 40 L339 37 L349 34 Z" fill="#ffd166" stroke="#0b0d14" strokeWidth="1.8" strokeLinejoin="round" />
+                  </g>
+                  <g className="vhs-sparkle vhs-sparkle-2">
+                    <path d="M22 186 L24.2 193 L31 195.2 L24.2 197.4 L22 204.4 L19.8 197.4 L13 195.2 L19.8 193 Z" fill="#72efdd" stroke="#0b0d14" strokeWidth="1.6" strokeLinejoin="round" />
+                  </g>
+                  <g className="vhs-sparkle vhs-sparkle-3">
+                    <circle cx="356" cy="182" r="4" fill="#ff6b6b" stroke="#0b0d14" strokeWidth="1.6" />
+                    <circle cx="24" cy="40" r="3.2" fill="#ffd166" stroke="#0b0d14" strokeWidth="1.5" />
+                  </g>
+
+                  {/* Chunky cel-shaded 3D extruded cassette side/bottom block */}
+                  <rect x="24" y="28" width="334" height="186" rx="16" fill="#121420" stroke="#0b0d14" strokeWidth="3.5" />
+
+                  {/* Main anime-inked VHS shell */}
+                  <rect x="18" y="20" width="334" height="184" rx="16" fill="#2a2f45" stroke="#0b0d14" strokeWidth="3.5" />
+
+                  {/* Hard-edged anime cel shadow across lower-right half */}
                   <path
-                    d="M16 6 H324 A10 10 0 0 1 334 16 V26 H6 V16 A10 10 0 0 1 16 6 Z"
-                    fill="var(--surface-2)"
-                    stroke="var(--border-strong)"
-                    strokeWidth="1.5"
+                    d="M18 178 Q18 204 34 204 H336 Q352 204 352 188 V92 L292 204 H34 Q18 204 18 188 Z"
+                    fill="#1d2133"
+                    opacity="0.7"
                   />
-                  <line x1="6" y1="26" x2="334" y2="26" stroke="var(--border)" strokeWidth="1.5" />
 
-                  {/* Left reel window (classic VHS D-shape) */}
-                  <rect x="24" y="46" width="68" height="114" rx="34" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
-                  <circle cx="58" cy="103" r="24" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.25" />
-                  <g className="vhs-reel vhs-reel-left">
-                    <circle cx="58" cy="103" r="13" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                    <circle cx="58" cy="103" r="4.5" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.25" />
-                    <g stroke="var(--text-dim)" strokeWidth="1.75" strokeLinecap="round">
-                      <line x1="58" y1="92.5" x2="58" y2="96" />
-                      <line x1="48.9" y1="108.2" x2="52" y2="106.5" />
-                      <line x1="67.1" y1="108.2" x2="64" y2="106.5" />
+                  {/* Top dust-guard flap with crisp cel highlight */}
+                  <path
+                    d="M34 20 H336 A16 16 0 0 1 352 36 V48 H18 V36 A16 16 0 0 1 34 20 Z"
+                    fill="#3a4261"
+                    stroke="#0b0d14"
+                    strokeWidth="3.5"
+                  />
+                  {/* Anime specular highlight bar on top flap */}
+                  <path d="M36 27 H210" stroke="#7c8bb8" strokeWidth="3.5" strokeLinecap="round" opacity="0.65" />
+                  <path d="M224 27 H248" stroke="#7c8bb8" strokeWidth="3.5" strokeLinecap="round" opacity="0.65" />
+
+                  {/* Recessed dark cassette deck bay */}
+                  <rect x="34" y="58" width="302" height="122" rx="16" fill="#171a29" stroke="#0b0d14" strokeWidth="3" />
+
+                  {/* Left Smoked-Glass Reel Window */}
+                  <g clipPath="url(#animeLeftWin)">
+                    <rect x="44" y="66" width="84" height="106" rx="16" fill="#0f1320" />
+                    {/* Wound magnetic tape pack */}
+                    <circle cx="86" cy="119" r="34" fill="#23283d" stroke="#0b0d14" strokeWidth="2.5" />
+                    <circle cx="86" cy="119" r="27" stroke="#353d5c" strokeWidth="1.5" />
+                    {/* Spinning cel-shaded white reel hub */}
+                    <g className="vhs-reel vhs-reel-left">
+                      <circle cx="86" cy="119" r="18" fill="#f4efe6" stroke="#0b0d14" strokeWidth="2.5" />
+                      <circle cx="86" cy="119" r="7.5" fill="#171a29" stroke="#0b0d14" strokeWidth="2.2" />
+                      <g stroke="#0b0d14" strokeWidth="2.4" strokeLinecap="round">
+                        <line x1="86" y1="104" x2="86" y2="109" />
+                        <line x1="86" y1="129" x2="86" y2="134" />
+                        <line x1="72.5" y1="112" x2="77" y2="114.5" />
+                        <line x1="95" y1="123.5" x2="99.5" y2="126" />
+                        <line x1="99.5" y1="112" x2="95" y2="114.5" />
+                        <line x1="77" y1="123.5" x2="72.5" y2="126" />
+                      </g>
                     </g>
+                    {/* Crisp anime diagonal glass reflection slashes */}
+                    <polygon points="44,66 76,66 44,126" fill="#a8dadc" opacity="0.16" />
+                    <polygon points="84,66 96,66 44,158 44,142" fill="#ffffff" opacity="0.14" />
                   </g>
+                  <rect x="44" y="66" width="84" height="106" rx="16" stroke="#0b0d14" strokeWidth="2.8" />
 
-                  {/* Right reel window */}
-                  <rect x="248" y="46" width="68" height="114" rx="34" fill="var(--input-bg)" stroke="var(--border)" strokeWidth="1.5" />
-                  <circle cx="282" cy="103" r="19" fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth="1.25" />
-                  <g className="vhs-reel vhs-reel-right">
-                    <circle cx="282" cy="103" r="13" fill="var(--surface)" stroke="var(--text-dim)" strokeWidth="1.5" />
-                    <circle cx="282" cy="103" r="4.5" fill="var(--input-bg)" stroke="var(--text-dim)" strokeWidth="1.25" />
-                    <g stroke="var(--text-dim)" strokeWidth="1.75" strokeLinecap="round">
-                      <line x1="282" y1="92.5" x2="282" y2="96" />
-                      <line x1="272.9" y1="108.2" x2="276" y2="106.5" />
-                      <line x1="291.1" y1="108.2" x2="288" y2="106.5" />
+                  {/* Right Smoked-Glass Reel Window */}
+                  <g clipPath="url(#animeRightWin)">
+                    <rect x="252" y="66" width="84" height="106" rx="16" fill="#0f1320" />
+                    {/* Smaller wound tape pack */}
+                    <circle cx="294" cy="119" r="25" fill="#23283d" stroke="#0b0d14" strokeWidth="2.5" />
+                    {/* Spinning cel-shaded white reel hub */}
+                    <g className="vhs-reel vhs-reel-right">
+                      <circle cx="294" cy="119" r="18" fill="#f4efe6" stroke="#0b0d14" strokeWidth="2.5" />
+                      <circle cx="294" cy="119" r="7.5" fill="#171a29" stroke="#0b0d14" strokeWidth="2.2" />
+                      <g stroke="#0b0d14" strokeWidth="2.4" strokeLinecap="round">
+                        <line x1="294" y1="104" x2="294" y2="109" />
+                        <line x1="294" y1="129" x2="294" y2="134" />
+                        <line x1="280.5" y1="112" x2="285" y2="114.5" />
+                        <line x1="303" y1="123.5" x2="307.5" y2="126" />
+                        <line x1="307.5" y1="112" x2="303" y2="114.5" />
+                        <line x1="285" y1="123.5" x2="280.5" y2="126" />
+                      </g>
                     </g>
+                    {/* Crisp anime diagonal glass reflection slashes */}
+                    <polygon points="252,66 284,66 252,126" fill="#a8dadc" opacity="0.16" />
+                    <polygon points="292,66 304,66 252,158 252,142" fill="#ffffff" opacity="0.14" />
                   </g>
+                  <rect x="252" y="66" width="84" height="106" rx="16" stroke="#0b0d14" strokeWidth="2.8" />
 
-                  {/* Center VHS face label (authentic cassette position) */}
-                  <rect x="106" y="46" width="128" height="114" rx="6" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
-                  {/* Signature VHSTaPE accent spine stripe */}
-                  <rect x="106" y="46" width="128" height="7" rx="3" fill="var(--accent)" />
-                  <text
-                    x="170"
-                    y="110"
-                    textAnchor="middle"
-                    fill="var(--text-white)"
-                    fontFamily="var(--font-mono)"
-                    fontSize="17"
-                    fontWeight="700"
-                    letterSpacing="1.6"
-                  >
-                    VHSTaPE
-                  </text>
+                  {/* Center Warm-Cream Retro Anime Sticker Label (VHSTaPE only) */}
+                  <g clipPath="url(#animeLabelClip)">
+                    <rect x="136" y="66" width="108" height="106" fill="#f7f1e3" />
+                    {/* Hard cel shadow on bottom of sticker */}
+                    <rect x="136" y="158" width="108" height="14" fill="#e2d7c1" />
+                    {/* 90s retro anime tri-color header stripes */}
+                    <rect x="136" y="66" width="108" height="14" fill="#e63946" />
+                    <rect x="136" y="80" width="108" height="7" fill="#ff7b47" />
+                    <rect x="136" y="87" width="108" height="5" fill="#ffd166" />
+                    <line x1="136" y1="92" x2="244" y2="92" stroke="#0b0d14" strokeWidth="2" />
+                    {/* Bold inked VHSTaPE wordmark */}
+                    <text
+                      x="190"
+                      y="136"
+                      textAnchor="middle"
+                      fill="#141724"
+                      fontFamily="var(--font-mono)"
+                      fontSize="18.5"
+                      fontWeight="800"
+                      letterSpacing="1.2"
+                    >
+                      VHSTaPE
+                    </text>
+                  </g>
+                  <rect x="136" y="66" width="108" height="106" rx="8" stroke="#0b0d14" strokeWidth="2.8" />
 
-                  {/* Subtle bottom cassette alignment notch */}
-                  <rect x="148" y="176" width="44" height="5" rx="2.5" fill="var(--border)" />
+                  {/* Bottom cassette grip notch */}
+                  <rect x="162" y="189" width="46" height="6" rx="3" fill="#121420" stroke="#0b0d14" strokeWidth="1.5" />
                 </svg>
               </div>
               <div className="vhs-shadow" />
